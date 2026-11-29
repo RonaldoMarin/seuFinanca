@@ -7,6 +7,7 @@ import { useMemo, useState } from "react";
 import { deleteExpense, undoDeleteExpense } from "@/app/actions/expenses";
 import { CategoryIcon } from "@/components/features/category-icon";
 import { ExpenseForm } from "@/components/features/expense-form";
+import { categoryFilterOptions, personFilterOptions, typeFilterOptions, type SelectCategory } from "@/components/features/select-options";
 import { useToast } from "@/components/providers/toast-provider";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -26,7 +27,7 @@ export function ExpenseList({
   canAdd,
 }: {
   rows: ExpenseRow[];
-  categories: Array<{ id: string; name: string }>;
+  categories: SelectCategory[];
   month: string;
   canAdd: boolean;
 }) {
@@ -89,7 +90,7 @@ export function ExpenseList({
     <>
       <div className="card mb-5 p-4 sm:p-5">
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="relative sm:col-span-2 lg:col-span-1">
+          <div className="relative min-w-0 sm:col-span-2 lg:col-span-1">
             <Search size={17} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[var(--muted)]" aria-hidden />
             <Input
               aria-label="Buscar lançamentos"
@@ -99,31 +100,32 @@ export function ExpenseList({
               onChange={(event) => setSearch(event.target.value)}
             />
           </div>
-          <div>
+          <div className="min-w-0">
             <Label htmlFor="filter-category" className="sr-only">Filtrar por categoria</Label>
-            <Select id="filter-category" value={category} onChange={(event) => setCategory(event.target.value)}>
-              <option value="">Todas as categorias</option>
-              {categories.map((item) => (
-                <option key={item.id} value={item.id}>{item.name}</option>
-              ))}
-            </Select>
+            <Select
+              id="filter-category"
+              options={categoryFilterOptions(categories)}
+              value={category}
+              onChange={(event) => setCategory(event.target.value)}
+            />
           </div>
-          <div>
+          <div className="min-w-0">
             <Label htmlFor="filter-type" className="sr-only">Filtrar por tipo</Label>
-            <Select id="filter-type" value={type} onChange={(event) => setType(event.target.value)}>
-              <option value="">Todos os tipos</option>
-              <option value="FIXO">Fixo</option>
-              <option value="VARIAVEL">Variável</option>
-            </Select>
+            <Select
+              id="filter-type"
+              options={typeFilterOptions}
+              value={type}
+              onChange={(event) => setType(event.target.value)}
+            />
           </div>
-          <div>
+          <div className="min-w-0">
             <Label htmlFor="filter-person" className="sr-only">Filtrar por pessoa</Label>
-            <Select id="filter-person" value={person} onChange={(event) => setPerson(event.target.value)}>
-              <option value="">Todas as pessoas</option>
-              {people.map((name) => (
-                <option key={name} value={name}>{name}</option>
-              ))}
-            </Select>
+            <Select
+              id="filter-person"
+              options={personFilterOptions(people)}
+              value={person}
+              onChange={(event) => setPerson(event.target.value)}
+            />
           </div>
         </div>
         <div className="mt-3 flex items-center justify-between border-t border-[var(--line)] pt-3 text-[12px] text-[var(--muted)]">

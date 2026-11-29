@@ -104,6 +104,153 @@ input[type="month"]::-webkit-calendar-picker-indicator {
   opacity: 0.65;
 }
 
+.font-book {
+  font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+}
+
+@keyframes float-soft {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-1.5deg);
+  }
+  50% {
+    transform: translateY(-7px) rotate(1.5deg);
+  }
+}
+
+.animate-float-soft {
+  animation: float-soft 5s ease-in-out infinite;
+}
+
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-pop-in {
+  animation: pop-in 0.16s ease-out;
+  transform-origin: top center;
+}
+
+/* Base da tela de entrada: sem camadas absolutas que cortam o conteúdo. */
+.login-bg {
+  background:
+    radial-gradient(65rem 42rem at 8% -12%, var(--accent-soft), transparent 62%),
+    radial-gradient(50rem 38rem at 108% 112%, color-mix(in srgb, var(--green) 12%, transparent), transparent 62%),
+    var(--bg);
+}
+
+/* Layout especial: paleta quente de papel e tinta, com cantos mais arredondados. */
+.login-hero {
+  background: linear-gradient(160deg, color-mix(in srgb, var(--card) 90%, var(--accent-soft)), var(--card));
+}
+
+.layout-special .login-hero {
+  background: linear-gradient(160deg, color-mix(in srgb, var(--card) 82%, var(--accent-soft)), var(--card));
+}
+
+/* Notebook curto (ex.: Dell Latitude 3420, 1366x768): cabe sem zoom e sem rolagem. */
+@media (min-width: 1280px) and (max-height: 820px) {
+  .login-compact-page .login-hero,
+  .login-compact-page .login-form-section {
+    padding-top: 0.75rem;
+    padding-bottom: 0.75rem;
+  }
+
+  .login-compact-page .login-hero > div {
+    gap: 0.375rem;
+  }
+
+  .login-compact-page .login-hero h1 {
+    font-size: 1.75rem;
+    line-height: 1.06;
+  }
+
+  .login-compact-page .login-pet-figure {
+    padding: 0;
+  }
+
+  .login-compact-page .login-pet-figure img {
+    height: 76px !important;
+  }
+
+  .login-compact-page .login-pet-figure p,
+  .login-compact-page .login-pet-quote {
+    display: none;
+  }
+
+  .login-compact-page .login-form-intro {
+    margin-bottom: 0.5rem;
+  }
+
+  .login-compact-page .login-form-icon {
+    width: 2.25rem;
+    height: 2.25rem;
+    margin-bottom: 0.375rem;
+  }
+
+  .login-compact-page .login-form-compact h1 {
+    font-size: 1.5rem;
+  }
+
+  .login-compact-page .login-form-compact p {
+    margin-top: 0.25rem;
+  }
+
+  .login-compact-page .login-form-compact form > * + * {
+    margin-top: 0.5rem !important;
+  }
+
+  .login-compact-page .login-form-compact input,
+  .login-compact-page .login-form-compact button[type="submit"] {
+    min-height: 44px !important;
+    padding-top: 0.5rem !important;
+    padding-bottom: 0.5rem !important;
+  }
+
+  .login-compact-page .login-form-compact > p,
+  .login-compact-page .login-form-section > div > p:last-child {
+    margin-top: 0.5rem !important;
+  }
+}
+
+.layout-special {
+  --accent: #a8562f;
+  --accent-strong: #8d4525;
+  --accent-soft: rgba(168, 86, 47, 0.14);
+}
+
+.layout-special.dark {
+  --accent: #eda974;
+  --accent-strong: #d78b52;
+  --accent-soft: rgba(237, 169, 116, 0.16);
+}
+
+.layout-special body {
+  background-image: radial-gradient(var(--line) 0.8px, transparent 0.8px);
+  background-size: 24px 24px;
+}
+
+.layout-special .card {
+  border-radius: 30px;
+}
+
+.layout-special .card-soft {
+  border-radius: 24px;
+}
+
+.layout-special h1,
+.layout-special h2 {
+  font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  letter-spacing: -0.02em;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

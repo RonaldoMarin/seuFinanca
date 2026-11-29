@@ -2,10 +2,13 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTheme } from "next-themes";
-import { Check, Monitor, Moon, Sun } from "lucide-react";
+import { ArrowLeftRight, Check, Monitor, Moon, Sun } from "lucide-react";
 import { useSyncExternalStore, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { updateSettings } from "@/app/actions/settings";
+import { reopenCorner, SnoopyImage, SpecialOnly, useCornerDismissed } from "@/components/features/special-decor";
+import { reserveMonthOptions, savingsTargetOptions } from "@/components/features/select-options";
+import { useLayoutMode } from "@/components/providers/layout-mode-provider";
 import { useToast } from "@/components/providers/toast-provider";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader } from "@/components/ui/card";
@@ -19,8 +22,8 @@ type Initial = {
   proportionalSplit: boolean;
   reserveMonths: number;
   savingsTargetPercent: number;
-  firstEmail: string;
-  secondEmail: string;
+  firstName: string;
+  secondName: string;
 };
 
 const noopSubscribe = () => () => {};
@@ -28,6 +31,8 @@ const noopSubscribe = () => () => {};
 export function SettingsForm({ initial }: { initial: Initial }) {
   const toast = useToast();
   const { theme, setTheme } = useTheme();
+  const { isSpecial, toggle } = useLayoutMode();
+  const cornerClosed = useCornerDismissed();
   const mounted = useSyncExternalStore(noopSubscribe, () => true, () => false);
   const [saving, setSaving] = useState(false);
   const form = useForm<SettingsFormValues>({
@@ -42,6 +47,8 @@ export function SettingsForm({ initial }: { initial: Initial }) {
   });
   const proportional = useWatch({ control: form.control, name: "proportionalSplit" });
   const splitPercentFirst = useWatch({ control: form.control, name: "splitPercentFirst" });
+  const firstName = initial.firstName;
+  const secondName = initial.secondName;
 
   async function onSubmit(values: SettingsFormValues) {
     setSaving(true);
@@ -83,7 +90,7 @@ export function SettingsForm({ initial }: { initial: Initial }) {
                     aria-pressed={active}
                     onClick={() => setTheme(item.value)}
                     className={cn(
-                      "inline-flex h-10 items-center gap-2 rounded-2xl border px-4 text-[13px] font-semibold transition-colors",
+                      "inline-flex h-11 min-w-[96px] items-center justify-center gap-2 rounded-2xl border px-4 text-[13px] font-semibold transition-colors",
                       active
                         ? "border-transparent bg-[var(--accent-soft)] text-[var(--accent)]"
                         : "border-[var(--line)] bg-[var(--card-2)] text-[var(--muted)] hover:text-[var(--fg)]",
@@ -100,52 +107,103 @@ export function SettingsForm({ initial }: { initial: Initial }) {
       </Card>
 
       <Card className="p-6 sm:p-7">
-        <CardHeader title="Divisão do casal" subtitle="Usada nos gastos compartilhados" />
-        <div className="mt-5 space-y-4">
-          <label className="card-soft flex cursor-pointer items-center justify-between gap-3 p-4 text-[13px] font-medium">
-            <span>
-              Dividir proporcionalmente à renda livre
+        <CardHeader title="Toque especial" subtitle="Livros, cachorrinho e um ar de leitura" />
+        <div className="mt-5">
+          <div className="card-soft flex items-center gap-3 p-4">
+            <SpecialOnly>
+              <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-[var(--accent-soft)]">
+                <SnoopyImage variant="three" className="size-9" alt="Cachorrinho" />
+              </span>
+            </SpecialOnly>
+            <span className="min-w-0 flex-1 text-[13px] font-semibold leading-snug">
+              Modo leitura
               <span className="mt-0.5 block text-[12px] font-normal text-[var(--muted)]">
-                Caso contrário, usamos o percentual fixo abaixo.
+                Ativa o layout especial em todo o app. Escolha claro ou escuro nos botões de aparência acima ou no
+                cantinho da leitura.
               </span>
             </span>
-            <input type="checkbox" className="size-5 accent-[var(--accent)]" {...form.register("proportionalSplit")} />
-          </label>
-          <div className={cn("grid gap-3 sm:grid-cols-2", proportional && "opacity-50")}>
-            <div>
-              <Label htmlFor="settings-split" hint={`${initial.firstEmail}`}>% de {initial.firstEmail.split("@")[0]}</Label>
-              <Input id="settings-split" inputMode="numeric" disabled={proportional} {...form.register("splitPercentFirst")} />
-              <FieldError message={form.formState.errors.splitPercentFirst?.message} />
-            </div>
-            <div className="card-soft flex items-end px-4 py-3">
-              <p className="pb-1 text-[12px] text-[var(--muted)]">
-                Outra pessoa: <span className="font-semibold text-[var(--fg)]">{100 - Number(splitPercentFirst || 0)}%</span>
-              </p>
-            </div>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={isSpecial}
+              aria-label="Ativar modo leitura"
+              onClick={toggle}
+              className={cn(
+                "relative h-7 w-12 shrink-0 rounded-full transition-colors",
+                isSpecial ? "bg-[var(--accent)]" : "bg-[var(--line)]",
+              )}
+            >
+              <span
+                className={cn(
+                  "absolute top-1 size-5 rounded-full bg-white shadow-sm transition-all",
+                  isSpecial ? "left-6" : "left-1",
+                )}
+              />
+            </button>
           </div>
-          <p className="text-[12px] text-[var(--muted)]">Referência: {initial.secondEmail}</p>
+          {cornerClosed && isSpecial ? (
+            <button
+              type="button"
+              onClick={reopenCorner}
+              className="mt-3 text-[12px] font-semibold text-[var(--accent)] hover:underline"
+            >
+              Reabrir cantinho da leitura
+            </button>
+          ) : null}
+        </div>
+      </Card>
+
+      <Card className="p-6 sm:p-7">
+        <CardHeader title="Divisão do casal" subtitle="Gastos compartilhados" />
+        <div className="mt-4 space-y-3">
+          <label className="card-soft flex cursor-pointer items-center gap-3 p-3.5">
+            <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-[var(--accent-soft)] text-[var(--accent)]">
+              <ArrowLeftRight size={16} aria-hidden />
+            </span>
+            <span className="min-w-0 flex-1 text-[13px] font-semibold">Dividir por renda livre</span>
+            <input
+              type="checkbox"
+              className="size-5 shrink-0 accent-[var(--accent)]"
+              {...form.register("proportionalSplit")}
+            />
+          </label>
+
+          <div className={cn("flex flex-wrap items-center gap-2", proportional && "opacity-50")}>
+            <label htmlFor="settings-split" className="text-[13px] font-semibold">
+              {firstName} <span className="font-normal text-[var(--muted)]">fica com</span>
+            </label>
+            <span className="relative w-20 shrink-0">
+              <Input
+                id="settings-split"
+                inputMode="numeric"
+                className="tabular pr-8 text-center text-[15px] font-semibold"
+                disabled={proportional}
+                {...form.register("splitPercentFirst")}
+              />
+              <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[13px] font-semibold text-[var(--muted)]">
+                %
+              </span>
+            </span>
+            <span className="text-[13px] text-[var(--muted)]">e {secondName} com</span>
+            <span className="tabular rounded-full bg-[var(--accent-soft)] px-3 py-1.5 text-[13px] font-bold text-[var(--accent)]">
+              {100 - Number(splitPercentFirst || 0)}%
+            </span>
+          </div>
+          <FieldError message={form.formState.errors.splitPercentFirst?.message} />
         </div>
       </Card>
 
       <Card className="p-6 sm:p-7">
         <CardHeader title="Metas e reserva" subtitle="Parâmetros usados nas previsões" />
         <div className="mt-5 grid gap-4 sm:grid-cols-2">
-          <div>
+          <div className="min-w-0">
             <Label htmlFor="settings-reserve" hint="de 3 a 12">Meses da reserva</Label>
-            <Select id="settings-reserve" {...form.register("reserveMonths")}>
-              {Array.from({ length: 10 }, (_, index) => index + 3).map((value) => (
-                <option key={value} value={value}>{value} meses</option>
-              ))}
-            </Select>
+            <Select id="settings-reserve" options={reserveMonthOptions} {...form.register("reserveMonths")} />
             <FieldError message={form.formState.errors.reserveMonths?.message} />
           </div>
-          <div>
+          <div className="min-w-0">
             <Label htmlFor="settings-savings" hint="% da renda livre">Alvo de poupança</Label>
-            <Select id="settings-savings" {...form.register("savingsTargetPercent")}>
-              {[0, 5, 10, 15, 20, 25, 30, 40, 50].map((value) => (
-                <option key={value} value={value}>{value}%</option>
-              ))}
-            </Select>
+            <Select id="settings-savings" options={savingsTargetOptions} {...form.register("savingsTargetPercent")} />
             <FieldError message={form.formState.errors.savingsTargetPercent?.message} />
           </div>
         </div>

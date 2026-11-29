@@ -84,15 +84,17 @@ export function LoginForm({ callbackUrl }: { callbackUrl: string }) {
   }
 
   return (
-    <div className="card w-full max-w-md p-6 sm:p-8">
+    <div className="login-form-compact">
       {step === "email" ? (
         <>
-          <div className="mb-6">
-            <span className="mb-4 grid size-12 place-items-center rounded-2xl bg-[var(--accent-soft)] text-[var(--accent)]">
+          <div className="login-form-intro mb-6">
+            <span className="login-form-icon mb-4 grid size-12 place-items-center rounded-2xl bg-[var(--accent-soft)] text-[var(--accent)]">
               <LockKeyhole size={22} aria-hidden />
             </span>
-            <h1 className="text-[28px] font-bold tracking-[-0.04em]">Bem-vindo de volta</h1>
-            <p className="mt-1.5 text-[14px] text-[var(--muted)]">Entre para cuidar das contas do casal.</p>
+            <h1 className="text-[28px] font-bold tracking-[-0.04em]">Que bom te ver por aqui</h1>
+            <p className="mt-1.5 text-[14px] leading-relaxed text-[var(--muted)]">
+              Entre para continuar cuidando do que vocês construíram. Um passo de cada vez.
+            </p>
           </div>
           <form onSubmit={loginForm.handleSubmit(onLogin)} className="space-y-4" noValidate>
             <div>
@@ -148,11 +150,14 @@ export function LoginForm({ callbackUrl }: { callbackUrl: string }) {
           >
             <ArrowLeft size={15} aria-hidden /> Voltar
           </button>
-          <span className="mb-4 grid size-12 place-items-center rounded-2xl bg-[var(--accent-soft)] text-[var(--accent)]">
+          <span className="login-form-icon mb-4 grid size-12 place-items-center rounded-2xl bg-[var(--accent-soft)] text-[var(--accent)]">
             <Sparkles size={22} aria-hidden />
           </span>
-          <h1 className="text-[28px] font-bold tracking-[-0.04em]">Criar senha</h1>
-          <p className="mt-1.5 break-all text-[14px] text-[var(--muted)]">Primeiro acesso de {email}.</p>
+          <h1 className="text-[28px] font-bold tracking-[-0.04em]">Vamos começar com carinho</h1>
+          <p className="mt-1.5 text-[14px] leading-relaxed text-[var(--muted)]">
+            Primeiro acesso de <span className="break-all font-semibold">{email}</span>. Escolha como quer ser chamada e
+            crie sua senha.
+          </p>
           <form onSubmit={setupForm.handleSubmit(onSetup)} className="mt-6 space-y-4" noValidate>
             <input type="hidden" {...setupForm.register("email")} />
             <div>

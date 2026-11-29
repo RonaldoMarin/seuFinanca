@@ -5,16 +5,20 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { saveExpense } from "@/app/actions/expenses";
+import {
+  expenseCategoryOptions,
+  expenseScopeOptions,
+  expenseTypeOptions,
+  paymentMethodOptions,
+  type SelectCategory,
+} from "@/components/features/select-options";
 import { Button } from "@/components/ui/button";
 import { FieldError, Input, Label, Select } from "@/components/ui/input";
 import { Sheet } from "@/components/ui/sheet";
 import { useToast } from "@/components/providers/toast-provider";
-import { paymentMethodLabels, paymentMethodValues } from "@/lib/finance";
 import { expenseFormSchema, type ExpenseFormValues } from "@/lib/validations/finance";
 import { centsToInput } from "@/lib/utils/money-input";
 import type { ExpenseRow } from "@/lib/data";
-
-type Category = { id: string; name: string };
 
 const emptyValues = (month: string, categoryId: string): ExpenseFormValues => ({
   description: "",
@@ -40,7 +44,7 @@ export function ExpenseForm({
   open: boolean;
   onClose: () => void;
   expense?: ExpenseRow | null;
-  categories: Category[];
+  categories: SelectCategory[];
   month: string;
 }) {
   const router = useRouter();
@@ -124,42 +128,24 @@ export function ExpenseForm({
             <FieldError message={errors.date?.message} />
           </div>
         </div>
-        <div>
+        <div className="min-w-0">
           <Label htmlFor="expense-category">Categoria</Label>
-          <Select id="expense-category" {...form.register("categoryId")}>
-            {categories.map((category) => (
-              <option key={category.id} value={category.id}>
-                {category.name}
-              </option>
-            ))}
-          </Select>
+          <Select id="expense-category" options={expenseCategoryOptions(categories)} {...form.register("categoryId")} />
           <FieldError message={errors.categoryId?.message} />
         </div>
-        <div className="grid grid-cols-2 gap-3">
-          <div>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div className="min-w-0">
             <Label htmlFor="expense-type">Tipo</Label>
-            <Select id="expense-type" {...form.register("type")}>
-              <option value="VARIAVEL">Variável</option>
-              <option value="FIXO">Fixo</option>
-            </Select>
+            <Select id="expense-type" options={expenseTypeOptions} {...form.register("type")} />
           </div>
-          <div>
+          <div className="min-w-0">
             <Label htmlFor="expense-scope">Escopo</Label>
-            <Select id="expense-scope" {...form.register("scope")}>
-              <option value="PESSOAL">Pessoal</option>
-              <option value="COMPARTILHADO">Compartilhado</option>
-            </Select>
+            <Select id="expense-scope" options={expenseScopeOptions} {...form.register("scope")} />
           </div>
         </div>
-        <div>
+        <div className="min-w-0">
           <Label htmlFor="expense-payment">Meio de pagamento</Label>
-          <Select id="expense-payment" {...form.register("paymentMethod")}>
-            {paymentMethodValues.map((method) => (
-              <option key={method} value={method}>
-                {paymentMethodLabels[method]}
-              </option>
-            ))}
-          </Select>
+          <Select id="expense-payment" options={paymentMethodOptions} {...form.register("paymentMethod")} />
           <p className="mt-1 text-[12px] text-[var(--muted)]">
             Débito sai agora; crédito entra na fatura e também compromete a renda livre.
           </p>

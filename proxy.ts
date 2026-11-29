@@ -28,6 +28,6 @@ export default auth((request) => {
 
 export const config = {
   matcher: [
-    "/((?!api/auth|_next/static|_next/image|favicon.ico|manifest.webmanifest|icon.svg|apple-icon.png|icon-192.png|icon-512.png).*)",
+    "/((?!api/auth|_next/static|_next/image|favicon.ico|manifest.webmanifest|icon.svg|apple-icon.png|icon-192.png|icon-512.png|snoopy|.*\\.(?:png|jpg|jpeg|webp|gif|svg|ico)).*)",
   ],
 };

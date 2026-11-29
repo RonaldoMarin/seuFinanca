@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { saveIncome } from "@/app/actions/incomes";
+import { incomeTypeOptions } from "@/components/features/select-options";
 import { Button } from "@/components/ui/button";
 import { FieldError, Input, Label, Select } from "@/components/ui/input";
 import { Sheet } from "@/components/ui/sheet";
@@ -22,14 +23,6 @@ const emptyValues = (month: string): IncomeFormValues => ({
   startDate: `${month}-01`,
   endDate: "",
 });
-
-const typeLabels: Record<string, string> = {
-  SALARIO: "Salário",
-  VALE_ALIMENTACAO: "Vale-alimentação",
-  VALE_TRANSPORTE: "Vale-transporte",
-  EXTRA: "Extra",
-  OUTRO: "Outro",
-};
 
 export function IncomeForm({
   open,
@@ -103,21 +96,15 @@ export function IncomeForm({
           <Input id="income-description" placeholder="Ex.: Salário" {...form.register("description")} />
           <FieldError message={errors.description?.message} />
         </div>
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div>
             <Label htmlFor="income-amount">Valor (R$)</Label>
             <Input id="income-amount" inputMode="decimal" placeholder="0,00" className="tabular" {...form.register("amount")} />
             <FieldError message={errors.amount?.message} />
           </div>
-          <div>
+          <div className="min-w-0">
             <Label htmlFor="income-type">Tipo</Label>
-            <Select id="income-type" {...form.register("type")}>
-              {Object.entries(typeLabels).map(([value, label]) => (
-                <option key={value} value={value}>
-                  {label}
-                </option>
-              ))}
-            </Select>
+            <Select id="income-type" options={incomeTypeOptions} {...form.register("type")} />
           </div>
         </div>
         <label className="card-soft flex cursor-pointer items-center justify-between gap-3 p-3.5 text-sm font-medium">

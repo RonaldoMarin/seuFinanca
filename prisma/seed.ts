@@ -30,7 +30,7 @@ async function main() {
       update: {},
       create: {
         email,
-        name: index === 0 ? "Ronaldo" : "Emanuella",
+        name: index === 0 ? "Ronaldo" : "Hosana",
         passwordHash: null,
       },
     });

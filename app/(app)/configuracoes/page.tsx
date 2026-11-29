@@ -19,8 +19,6 @@ export default async function ConfiguracoesPage({
   const view = params.view === "nos" || params.view === "outro" ? params.view : "eu";
   const month = typeof params.month === "string" && /^\d{4}-\d{2}$/.test(params.month) ? params.month : "";
   const { context } = await getSettingsData();
-  const firstEmail = context.first.email;
-  const secondEmail = context.second.email;
 
   return (
     <>
@@ -38,8 +36,8 @@ export default async function ConfiguracoesPage({
               proportionalSplit: context.settings.proportionalSplit,
               reserveMonths: context.settings.reserveMonths,
               savingsTargetPercent: context.settings.savingsTargetPercent,
-              firstEmail,
-              secondEmail,
+              firstName: context.first.name,
+              secondName: context.second.name,
             }}
           />
           <CategoriesManager categories={context.categories} />
