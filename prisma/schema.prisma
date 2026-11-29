@@ -1,0 +1,181 @@
+// Valores monetários são SEMPRE inteiros em centavos (Int). Nunca Float.
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+enum IncomeType {
+  SALARIO
+  VALE_ALIMENTACAO
+  VALE_TRANSPORTE
+  EXTRA
+  OUTRO
+}
+
+enum ExpenseType {
+  FIXO
+  VARIAVEL
+}
+
+enum ExpenseScope {
+  PESSOAL
+  COMPARTILHADO
+}
+
+enum PaymentMethod {
+  // DINHEIRO_LIVRE representa débito (saída imediata da renda livre).
+  DINHEIRO_LIVRE
+  // CREDITO representa a fatura futura, também paga com renda livre.
+  CREDITO
+  VALE_ALIMENTACAO
+  VALE_TRANSPORTE
+}
+
+enum GoalKind {
+  RESERVA
+  META
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  name         String?
+  passwordHash String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  memberships HouseholdMember[]
+  incomes     Income[]
+  expenses    Expense[]
+}
+
+model Household {
+  id        String   @id @default(cuid())
+  name      String   @default("Nossa casa")
+  createdAt DateTime @default(now())
+
+  members  HouseholdMember[]
+  settings HouseholdSettings?
+  accounts Account[]
+  expenses Expense[]
+  goals    Goal[]
+}
+
+model HouseholdMember {
+  householdId String
+  userId      String
+  role        String   @default("MEMBRO")
+  joinedAt    DateTime @default(now())
+
+  household Household @relation(fields: [householdId], references: [id], onDelete: Cascade)
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([householdId, userId])
+  @@index([userId])
+}
+
+model HouseholdSettings {
+  householdId          String @id
+  // Percentual do primeiro e-mail da ALLOWED_EMAILS. O outro complementa.
+  splitPercentFirst    Int    @default(50)
+  proportionalSplit    Boolean @default(false)
+  reserveMonths        Int    @default(6)
+  savingsTargetPercent Int    @default(20)
+
+  household Household @relation(fields: [householdId], references: [id], onDelete: Cascade)
+}
+
+model Account {
+  id          String   @id @default(cuid())
+  householdId String
+  name        String
+  createdAt   DateTime @default(now())
+
+  household Household @relation(fields: [householdId], references: [id], onDelete: Cascade)
+  incomes   Income[]
+  expenses  Expense[]
+
+  @@unique([householdId, name])
+}
+
+model Income {
+  id           String       @id @default(cuid())
+  userId       String
+  accountId    String?
+  type         IncomeType
+  description  String
+  amountCents  Int
+  recurring    Boolean      @default(true)
+  dayOfMonth   Int?
+  startDate    DateTime
+  endDate      DateTime?
+  deletedAt    DateTime?
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+
+  user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  account Account? @relation(fields: [accountId], references: [id], onDelete: SetNull)
+
+  @@index([userId, deletedAt])
+  @@index([userId, startDate])
+}
+
+model Expense {
+  id                 String         @id @default(cuid())
+  userId             String
+  householdId        String?
+  accountId          String?
+  categoryId         String
+  description        String
+  amountCents        Int
+  date               DateTime
+  type               ExpenseType    @default(VARIAVEL)
+  recurring          Boolean        @default(false)
+  installmentsCurrent Int?
+  installmentsTotal  Int?
+  scope              ExpenseScope   @default(PESSOAL)
+  paymentMethod      PaymentMethod  @default(DINHEIRO_LIVRE)
+  // Divisão específica deste lançamento (percentual de quem o pagou). null = usar configuração.
+  splitPercent       Int?
+  deletedAt          DateTime?
+  createdAt          DateTime       @default(now())
+  updatedAt          DateTime       @updatedAt
+
+  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  category Category  @relation(fields: [categoryId], references: [id])
+  account  Account?  @relation(fields: [accountId], references: [id], onDelete: SetNull)
+  household Household? @relation(fields: [householdId], references: [id], onDelete: SetNull)
+
+  @@index([userId, date])
+  @@index([userId, deletedAt])
+  @@index([householdId, scope])
+}
+
+model Category {
+  id        String   @id
+  name      String   @unique
+  icon      String   @default("circle")
+  color     String   @default("#0A84FF")
+  essential Boolean  @default(false)
+  sortOrder Int      @default(0)
+  expenses  Expense[]
+}
+
+model Goal {
+  id          String   @id @default(cuid())
+  householdId String
+  name        String
+  kind        GoalKind @default(META)
+  targetCents Int
+  currentCents Int     @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  household Household @relation(fields: [householdId], references: [id], onDelete: Cascade)
+
+  @@index([householdId, kind])
+}

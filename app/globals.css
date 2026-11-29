@@ -1,0 +1,116 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  color-scheme: light;
+  --bg: #f2f2f7;
+  --card: #ffffff;
+  --card-2: #f7f7f9;
+  --fg: #1c1c1e;
+  --muted: #6e6e73;
+  --line: rgba(60, 60, 67, 0.13);
+  --accent: #0a84ff;
+  --accent-strong: #0070e0;
+  --accent-soft: rgba(10, 132, 255, 0.12);
+  --green: #248a3d;
+  --yellow: #a15c00;
+  --red: #c0342c;
+  --shadow: 0 12px 34px rgba(20, 20, 40, 0.06), 0 2px 8px rgba(20, 20, 40, 0.03);
+  --chart-grid: rgba(60, 60, 67, 0.1);
+}
+
+.dark {
+  color-scheme: dark;
+  --bg: #0b0b0e;
+  --card: #1b1b1f;
+  --card-2: #242428;
+  --fg: #f5f5f7;
+  --muted: #a1a1a8;
+  --line: rgba(255, 255, 255, 0.11);
+  --accent: #5ac8fa;
+  --accent-strong: #0a84ff;
+  --accent-soft: rgba(90, 200, 250, 0.14);
+  --green: #4cd964;
+  --yellow: #ffd60a;
+  --red: #ff6961;
+  --shadow: 0 14px 38px rgba(0, 0, 0, 0.32), 0 2px 8px rgba(0, 0, 0, 0.2);
+  --chart-grid: rgba(255, 255, 255, 0.09);
+}
+
+* {
+  border-color: var(--line);
+}
+
+html {
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  min-height: 100dvh;
+  overflow-x: hidden;
+}
+
+::selection {
+  background: var(--accent-soft);
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 26px;
+  box-shadow: var(--shadow);
+}
+
+.card-soft {
+  background: var(--card-2);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+}
+
+.glass {
+  background: color-mix(in srgb, var(--card) 82%, transparent);
+  backdrop-filter: blur(22px) saturate(180%);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+}
+
+.focus-ring:focus-visible,
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  scrollbar-width: none;
+}
+
+input[type="month"]::-webkit-calendar-picker-indicator {
+  cursor: pointer;
+  opacity: 0.65;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
